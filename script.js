@@ -5,6 +5,14 @@ document.addEventListener("DOMContentLoaded", () => {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
+  // Sticky header shadow on scroll
+  const header = document.querySelector(".site-header");
+  if (header) {
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 16);
+    }, { passive: true });
+  }
+
   // Mobile navigation toggle
   const navToggle = document.getElementById("navToggle");
   const siteNav = document.getElementById("siteNav");
@@ -22,9 +30,28 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Scroll-reveal animation
+  const revealEls = document.querySelectorAll("[data-reveal]");
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("revealed"));
+  }
+
   // Menu category filtering
   const filterBtns = document.querySelectorAll(".filter-btn");
-  const menuCards = document.querySelectorAll(".menu-card");
+  const dishCards = document.querySelectorAll(".dish-card");
 
   filterBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -36,10 +63,24 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.classList.add("active");
       btn.setAttribute("aria-selected", "true");
 
-      menuCards.forEach((card) => {
+      dishCards.forEach((card) => {
         const match = filter === "all" || card.dataset.category === filter;
         card.classList.toggle("hidden", !match);
       });
+    });
+  });
+
+  // Pre-fill order form from dish card "Inquire" buttons
+  const orderNotes = document.getElementById("orderNotes");
+  const ordersSection = document.getElementById("orders");
+  document.querySelectorAll(".btn-order-dish").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const dish = btn.dataset.dish || "";
+      if (orderNotes && dish) {
+        orderNotes.value = `Interested in: ${dish}`;
+        orderNotes.focus();
+      }
+      ordersSection?.scrollIntoView({ behavior: "smooth" });
     });
   });
 
@@ -47,6 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightboxImg");
   const lightboxTitle = document.getElementById("lightboxTitle");
+  const lightboxDesc = document.getElementById("lightboxDesc");
   const lightboxLink = document.getElementById("lightboxLink");
   const lightboxClose = document.getElementById("lightboxClose");
 
@@ -56,12 +98,13 @@ document.addEventListener("DOMContentLoaded", () => {
     lightbox.setAttribute("aria-hidden", "true");
   };
 
-  document.querySelectorAll(".gallery-item").forEach((item) => {
+  document.querySelectorAll(".gallery-card").forEach((item) => {
     item.addEventListener("click", () => {
-      if (!lightbox || !lightboxImg || !lightboxTitle || !lightboxLink) return;
+      if (!lightbox || !lightboxImg || !lightboxTitle || !lightboxDesc || !lightboxLink) return;
       lightboxImg.src = item.dataset.src || "";
       lightboxImg.alt = item.querySelector("img")?.alt || "NiladriA3 food photo";
       lightboxTitle.textContent = item.dataset.title || "";
+      lightboxDesc.textContent = item.dataset.caption || "";
       lightboxLink.href = item.dataset.link || "https://www.instagram.com/niladria3/";
       lightbox.classList.add("open");
       lightbox.setAttribute("aria-hidden", "false");
@@ -93,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const phone = document.getElementById("custPhone")?.value.trim() || "";
       const type = document.getElementById("orderType")?.value || "Order";
       const guests = document.getElementById("guestCount")?.value || "1";
-      const notes = document.getElementById("orderNotes")?.value.trim() || "None";
+      const notes = orderNotes?.value.trim() || "None";
 
       const message = [
         `Hello NiladriA3!`,
