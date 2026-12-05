@@ -6,15 +6,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  // Sticky header elevation
+  // Sticky header elevation + scroll reading progress bar
   const header = document.querySelector(".site-header");
-  if (header) {
-    window.addEventListener(
-      "scroll",
-      () => header.classList.toggle("scrolled", window.scrollY > 12),
-      { passive: true }
-    );
-  }
+  const scrollProgress = document.getElementById("scrollProgress");
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (header) header.classList.toggle("scrolled", window.scrollY > 12);
+      if (scrollProgress) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+        scrollProgress.style.width = `${pct}%`;
+      }
+    },
+    { passive: true }
+  );
 
   // Mobile nav drawer
   const navToggle = document.getElementById("navToggle");
@@ -44,22 +50,61 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.08 }
     );
     revealEls.forEach((el) => observer.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add("revealed"));
   }
 
-  // Helper: pre-fill celebration form for a dish/item
-  const prefillCelebrationEnquiry = (itemName) => {
+  // Helper: pre-fill celebration form
+  const prefillCelebrationEnquiry = (itemText) => {
     const menuInput = document.getElementById("evMenu");
     const target = document.getElementById("celebrationFormWrap");
     if (menuInput) {
-      menuInput.value = itemName;
+      menuInput.value = itemText;
     }
     target?.scrollIntoView({ behavior: "smooth" });
   };
+
+  // Curated Menu Selection Concierge State
+  const selectedItems = new Set();
+  const selectionBar = document.getElementById("selectionBar");
+  const selectionCount = document.getElementById("selectionCount");
+  const selectionListText = document.getElementById("selectionListText");
+  const clearSelectionBtn = document.getElementById("clearSelectionBtn");
+  const applySelectionBtn = document.getElementById("applySelectionBtn");
+
+  const syncSelectionUI = () => {
+    const list = Array.from(selectedItems);
+    if (selectionCount) selectionCount.textContent = String(list.length);
+    if (selectionListText) selectionListText.textContent = list.join(" • ");
+    if (selectionBar) selectionBar.classList.toggle("visible", list.length > 0);
+
+    document.querySelectorAll("[data-toggle-select]").forEach((btn) => {
+      const name = btn.dataset.toggleSelect || "";
+      const isSelected = selectedItems.has(name);
+      btn.classList.toggle("selected", isSelected);
+      if (btn.classList.contains("bev-link")) {
+        btn.textContent = isSelected ? "✓ Added" : "+ Add";
+      } else {
+        btn.textContent = isSelected ? "✓ Selected" : "+ Select";
+      }
+    });
+  };
+
+  if (clearSelectionBtn) {
+    clearSelectionBtn.addEventListener("click", () => {
+      selectedItems.clear();
+      syncSelectionUI();
+    });
+  }
+
+  if (applySelectionBtn) {
+    applySelectionBtn.addEventListener("click", () => {
+      prefillCelebrationEnquiry(Array.from(selectedItems).join(", "));
+    });
+  }
 
   // Render Signature Dishes & Festive Thalis from SITE_CONFIG
   const collectionGrid = document.getElementById("collectionGrid");
@@ -86,8 +131,9 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="dish-price">${dish.price ? dish.price : "Price on Request"}</span>
           </div>
           <div class="dish-actions">
-            <button type="button" class="btn btn-outline-dark btn-sm" data-view-dish="${dish.id}">View Details</button>
-            <button type="button" class="btn btn-primary btn-sm" data-enquire-dish="${dish.name}">Enquire Now</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" data-view-dish="${dish.id}">Details</button>
+            <button type="button" class="btn btn-select-toggle btn-sm" data-toggle-select="${dish.name}">+ Select</button>
+            <button type="button" class="btn btn-primary btn-sm" data-enquire-dish="${dish.name}">Enquire</button>
           </div>
         </div>
       </article>`
@@ -120,16 +166,17 @@ document.addEventListener("DOMContentLoaded", () => {
   if (beveragesGrid) {
     beveragesGrid.innerHTML = beverages
       .map(
-        (bev) => `
+        (bev, idx) => `
       <article class="bev-card">
         <div>
+          <span class="bev-index">0${idx + 1}</span>
           <span class="bev-note">${bev.note}</span>
           <h3>${bev.name}</h3>
           <p>${bev.description}</p>
         </div>
         <div class="bev-footer">
           <span>${bev.price ? bev.price : bev.availability}</span>
-          <button type="button" class="bev-link" data-enquire-dish="${bev.name}">Enquire &rarr;</button>
+          <button type="button" class="bev-link" data-toggle-select="${bev.name}">+ Add</button>
         </div>
       </article>`
       )
@@ -184,7 +231,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") closeAllModals();
   });
 
-  // Dish Details Modal + Enquire delegation
+  // Delegated clicks: Dish Details, Select Toggle, Direct Enquire
   const dishModal = document.getElementById("dishModal");
   const dishModalImg = document.getElementById("dishModalImg");
   const dishModalTitle = document.getElementById("dishModalTitle");
@@ -209,6 +256,20 @@ document.addEventListener("DOMContentLoaded", () => {
           prefillCelebrationEnquiry(dish.name);
         };
         openModal(dishModal);
+      }
+      return;
+    }
+
+    const selectBtn = e.target.closest("[data-toggle-select]");
+    if (selectBtn) {
+      const name = selectBtn.dataset.toggleSelect || "";
+      if (name) {
+        if (selectedItems.has(name)) {
+          selectedItems.delete(name);
+        } else {
+          selectedItems.add(name);
+        }
+        syncSelectionUI();
       }
       return;
     }

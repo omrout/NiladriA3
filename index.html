@@ -34,6 +34,9 @@
   </script>
 </head>
 <body>
+  <!-- Editorial Reading Progress Line -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
   <!-- Top Heritage Bar -->
   <div class="top-bar">
     <div class="container top-bar-inner">
@@ -77,6 +80,7 @@
   <main>
     <!-- 4. Cinematic Editorial Hero -->
     <section class="hero">
+      <div class="hero-bg-photo" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy" data-reveal>
           <p class="hero-kicker">Pure Vegetarian &bull; Deeply Traditional &bull; Beautifully Presented</p>
@@ -125,6 +129,17 @@
             </figcaption>
           </figure>
         </div>
+      </div>
+    </section>
+
+    <!-- Editorial Pantry & Craft Strip -->
+    <section class="pantry-strip" aria-label="Traditional Odia Culinary Craft">
+      <div class="container pantry-grid">
+        <div class="pantry-item"><span>01</span><strong>Panch Phoron</strong><small>Five-spice tempering</small></div>
+        <div class="pantry-item"><span>02</span><strong>Kansa Brassware</strong><small>Traditional plating</small></div>
+        <div class="pantry-item"><span>03</span><strong>Turmeric Leaf</strong><small>Aromatic steaming</small></div>
+        <div class="pantry-item"><span>04</span><strong>Stone-Ground Mustard</strong><small>Authentic Besara base</small></div>
+        <div class="pantry-item"><span>05</span><strong>Pure Vegetarian</strong><small>Satvik options available</small></div>
       </div>
     </section>
 
@@ -345,7 +360,9 @@
             <button class="gallery-filter-btn" data-gfilter="thalis" role="tab" aria-selected="false">Signature Thalis</button>
             <button class="gallery-filter-btn" data-gfilter="dishes" role="tab" aria-selected="false">Traditional Dishes</button>
             <button class="gallery-filter-btn" data-gfilter="pitha" role="tab" aria-selected="false">Pitha &amp; Desserts</button>
-            <button class="gallery-filter-btn" data-gfilter="kitchen" role="tab" aria-selected="false">Kitchen &amp; Catering</button>
+            <button class="gallery-filter-btn" data-gfilter="festivals" role="tab" aria-selected="false">Festival Specials</button>
+            <button class="gallery-filter-btn" data-gfilter="prep" role="tab" aria-selected="false">Food Preparation</button>
+            <button class="gallery-filter-btn" data-gfilter="kitchen" role="tab" aria-selected="false">Catering Experiences</button>
           </div>
         </div>
 
@@ -390,9 +407,9 @@
             <figcaption><strong>Chhena Poda &amp; Rasagola</strong><span>Pitha &amp; Desserts</span></figcaption>
           </figure>
 
-          <figure class="gal-item" data-gcat="thalis" data-src="assets/images/hd-habisha-thali.jpg" data-title="Festival Special Vegetarian Thali" data-desc="8-item ceremonial Habisha &amp; Panchuka platter served in hammered brass." data-link="https://www.instagram.com/niladria3/">
+          <figure class="gal-item" data-gcat="festivals" data-src="assets/images/hd-habisha-thali.jpg" data-title="Festival Special Vegetarian Thali" data-desc="8-item ceremonial Habisha &amp; Panchuka platter served in hammered brass." data-link="https://www.instagram.com/niladria3/">
             <img src="assets/images/hd-habisha-thali.jpg" alt="Festival Special Habisha Vegetarian Thali" loading="lazy" />
-            <figcaption><strong>Habisha Festival Thali</strong><span>Signature Thalis</span></figcaption>
+            <figcaption><strong>Habisha Festival Thali</strong><span>Festival Specials</span></figcaption>
           </figure>
 
           <figure class="gal-item gal-wide" data-gcat="kitchen" data-src="assets/images/hd-catering-feast.jpg" data-title="Festive Catering &amp; Handi Service" data-desc="Copper and steel chafing handis with fresh banana leaves for Mumbai celebrations." data-link="https://www.instagram.com/niladria3/">
@@ -416,9 +433,9 @@
             <figcaption><strong>@niladria3: Event Curry</strong><span>Real Kitchen Story</span></figcaption>
           </figure>
 
-          <figure class="gal-item gal-portrait" data-gcat="kitchen" data-src="assets/images/food-banana-leaf-prep.jpg" data-title="@niladria3 Kitchen: Banana Leaf Prep" data-desc="Real kitchen prep from @niladria3 on Instagram." data-link="https://www.instagram.com/niladria3/reel/DgHoIcrRNq4/">
+          <figure class="gal-item gal-portrait" data-gcat="prep" data-src="assets/images/food-banana-leaf-prep.jpg" data-title="@niladria3 Kitchen: Banana Leaf Prep" data-desc="Real kitchen prep from @niladria3 on Instagram." data-link="https://www.instagram.com/niladria3/reel/DgHoIcrRNq4/">
             <img src="assets/images/food-banana-leaf-prep.jpg" alt="Instagram @niladria3 fresh banana leaf and kitchen prep" loading="lazy" />
-            <figcaption><strong>@niladria3: Leaf Prep</strong><span>Real Kitchen Story</span></figcaption>
+            <figcaption><strong>@niladria3: Leaf Prep</strong><span>Food Preparation</span></figcaption>
           </figure>
         </div>
       </div>
@@ -541,8 +558,26 @@
     </div>
     <div class="container footer-bottom">
       <span>&copy; <span id="year"></span> NiladriA3. 100% Pure Vegetarian Odia Culinary Heritage.</span>
+      <a href="#home" class="back-to-top">Back to Top &uarr;</a>
     </div>
   </footer>
+
+  <!-- Curated Menu Selection Concierge Bar -->
+  <div class="selection-bar" id="selectionBar" aria-live="polite">
+    <div class="container selection-bar-inner">
+      <div class="selection-summary">
+        <span class="selection-badge" id="selectionCount">0</span>
+        <div>
+          <strong>Your Curated Menu Selection</strong>
+          <span class="selection-list-text" id="selectionListText"></span>
+        </div>
+      </div>
+      <div class="selection-actions">
+        <button type="button" class="btn btn-outline-light btn-sm" id="clearSelectionBtn">Clear</button>
+        <button type="button" class="btn btn-gold btn-sm" id="applySelectionBtn">Enquire With Selection &rarr;</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Dish Details Modal -->
   <div class="modal" id="dishModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="dishModalTitle">
